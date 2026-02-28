@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Camera App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body { font-family: Arial; text-align: center; padding: 20px; }
+    video { width: 100%; max-width: 400px; border-radius: 10px; }
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: green;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Camera GitHub Pages</h2>
+
+  <button onclick="startCamera()">Start Camera</button>
+  <br><br>
+  <video id="video" autoplay playsinline></video>
+  <br>
+  <button onclick="capture()">Ambil Foto</button>
+
+<script>
+const GAS_URL = "https://script.google.com/macros/s/AKfycbwJoYWNFnouLzhgeJN7BakPq9VgmDJJFqElxoxCuIDDzpN8mAtG0bU2tEc8diFUF-34oA/exec";
+
+let video = document.getElementById("video");
+
+async function startCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" },
+      audio: false
+    });
+    video.srcObject = stream;
+  } catch (err) {
+    alert("Error kamera: " + err.message);
+  }
+}
+
+async function capture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video, 0, 0);
+
+  const base64 = canvas.toDataURL("image/png").split(",")[1];
+
+  const res = await fetch(GAS_URL, {
+    method: "POST",
+    body: JSON.stringify({ image: base64 })
+  });
+
+  const result = await res.json();
+  alert(result.status);
+}
+</script>
+
+</body>
+</html>
